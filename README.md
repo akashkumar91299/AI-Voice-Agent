@@ -30,7 +30,6 @@ START
 Full visual diagrams:
 - **LangGraph Flow Diagram:** [`docs/flow_diagram.md`](docs/flow_diagram.md)
 - **1-Page Integration Design (No Code):** [`docs/integration_design.html`](docs/integration_design.html) & [`docs/integration_design.md`](docs/integration_design.md)
-- **3-Minute Demo Video Script:** [`docs/demo_script.md`](docs/demo_script.md)
 
 ---
 
