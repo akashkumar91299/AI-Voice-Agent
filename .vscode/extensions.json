@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-azuretools.vscode-docker",
+    "bierner.markdown-mermaid",
+    "mongodb.mongodb-vscode",
+    "ckolkman.vscode-postgres"
+  ]
+}

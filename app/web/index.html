@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shramii HomeCare — Voice AI Agent Console</title>
+  <meta name="description" content="LangGraph multi-agent voice confirmation, Hindi/English detail extraction, RAG FAQ, PostgreSQL scheduling, and MongoDB logging simulator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f2;
+      --surface: #ffffff;
+      --surface-muted: #f0f2ec;
+      --ink: #161b1e;
+      --ink-muted: #576067;
+      --border: #dfe3da;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #0a524c;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(20, 26, 28, 0.05), 0 6px 18px rgba(20, 26, 28, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .action-bar {
+      max-width: 1380px;
+      margin: 20px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button, .btn-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      background: var(--surface-muted);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-ink);
+      border-color: var(--accent-ink);
+    }
+
+    button.secondary {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: #b2dfd8;
+    }
+
+    .tabs {
+      max-width: 1380px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+    }
+
+    .tab-btn:hover { background: rgba(15, 118, 110, 0.06); transform: none; }
+    .tab-btn.active {
+      color: var(--accent-ink);
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 20px auto 48px;
+      padding: 0 24px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      margin: -6px 0 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 12px 0 5px;
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fcfcfa;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .key-btn {
+      justify-content: center;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      background: var(--surface-muted);
+    }
+
+    .key-btn.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      font-weight: 500;
+    }
+
+    .transcript-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .turn {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .turn.customer {
+      background: #eef6f5;
+      border-color: #cbe6e2;
+      margin-left: 24px;
+    }
+
+    .turn.human_handoff {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+    }
+
+    .speaker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .stat-box .k { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; }
+    .stat-box .v { font-size: 0.9rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    pre {
+      background: #171d20;
+      color: #e6edf0;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.79rem;
+      line-height: 1.48;
+      margin: 10px 0 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--surface-muted);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .schedule-grid { grid-template-columns: 1fr; }
+    }
+
+    .slot-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      background: #fbfcf9;
+      font-size: 0.82rem;
+    }
+
+    .slot-item.filled { border-left: 3px solid var(--accent); }
+    .slot-item.waitlist { border-left: 3px solid var(--warn); background: #fffcf3; }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .banner {
+      padding: 11px 15px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .banner.ok { background: var(--ok-soft); border-color: #bbf7d0; color: #14532d; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Shramii HomeCare — Voice AI Agent</h1>
+      <p>LangGraph 3-Agent Workflow · LangChain + Gemini 2.5 Flash · FAISS RAG · PostgreSQL &amp; MongoDB · LangSmith</p>
+    </div>
+    <div class="status-strip" id="healthPills">
+      <span class="pill"><span class="dot"></span>Checking services…</span>
+    </div>
+  </header>
+
+  <section class="action-bar">
+    <div class="btn-group">
+      <button id="btnSeed" onclick="seedScenario()">Reset &amp; Seed Mock Data (10 Visits + 3 Techs + 4 Waitlist)</button>
+      <button id="btnBatch" class="secondary" onclick="runBatch()">Run Tomorrow's 10-Visit Batch</button>
+      <button id="btnTests" class="primary" onclick="runAllTests()">Run All 8 Required Test Cases</button>
+    </div>
+    <div class="btn-group">
+      <a class="btn-link" href="/api/download-zip" download="voice-ai-agent.zip">Download Project (.zip) ↓</a>
+      <a class="btn-link" href="/integration-design" target="_blank">View 1-Page Integration Design ↗</a>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('tabSim', this)">1. Call &amp; Voice Simulator</button>
+    <button class="tab-btn" onclick="switchTab('tabTests', this)">2. 8 Test Cases Results</button>
+    <button class="tab-btn" onclick="switchTab('tabPg', this)">3. Tomorrow Schedule (PostgreSQL)</button>
+    <button class="tab-btn" onclick="switchTab('tabMongo', this)">4. Transcripts &amp; Human Queue (MongoDB)</button>
+    <button class="tab-btn" onclick="switchTab('tabArch', this)">5. LangGraph, RAG FAQ &amp; JSONL</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: Interactive Call & Voice Simulator -->
+    <section id="tabSim" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Interactive Customer Call Simulator</h2>
+          <p class="sub">Simulate DTMF keypad presses and Hindi/Hinglish/English replies (or speak via mic).</p>
+
+          <label for="simVisit">Select Tomorrow's Booked Visit</label>
+          <select id="simVisit"></select>
+
+          <label>IVR Keypad Input ("Press 1 to confirm, 2 to cancel, 3 to reschedule")</label>
+          <div class="keypad">
+            <button type="button" class="key-btn selected" data-key="1" onclick="selectKey('1', false, this)">1 · Confirm</button>
+            <button type="button" class="key-btn" data-key="2" onclick="selectKey('2', false, this)">2 · Cancel</button>
+            <button type="button" class="key-btn" data-key="3" onclick="selectKey('3', false, this)">3 · Reschedule</button>
+            <button type="button" class="key-btn" data-key="7" onclick="selectKey('7', false, this)">7 · Wrong Key</button>
+            <button type="button" class="key-btn" data-key="NO_ANSWER" onclick="selectKey(null, true, this)">No Answer</button>
+            <button type="button" class="key-btn" data-key="VOICE" onclick="selectKey(null, false, this)">Voice Only</button>
+          </div>
+
+          <label for="simReply">Customer Follow-up Reply (Hindi, Hinglish, or English)</label>
+          <textarea id="simReply" placeholder="e.g., मेरा AC ठंडा नहीं कर रहा, शांति नगर मंदिर के पास, सुबह 9 से 11 बजे।"></textarea>
+
+          <div class="presets">
+            <button type="button" class="chip" onclick="applyPreset('1', false, 'मेरा AC ठंडा नहीं कर रहा है, पता शांति नगर मंदिर के पास है, सुबह 9 से 11 बजे आ जाइए।')">Hindi Confirm</button>
+            <button type="button" class="chip" onclick="applyPreset('1', false, 'Actually, I will not be home')">Case 3: Press 1 then Cancel</button>
+            <button type="button" class="chip" onclick="applyPreset('1', false, 'Come sometime after lunch, maybe')">Case 4: Vague Time</button>
+            <button type="button" class="chip" onclick="applyPreset('3', false, 'Please move my visit to 11 AM to 1 PM tomorrow')">Case 5: 11-13 Slot</button>
+            <button type="button" class="chip" onclick="applyPreset('1', false, 'There is a burning smell coming from the appliance!')">Case 6: Burning Smell</button>
+            <button type="button" class="chip" onclick="applyPreset('1', false, 'How much will the repair cost?')">Case 7: Unknown Cost (RAG)</button>
+            <button type="button" class="chip" onclick="applyPreset(null, false, 'Do not call me again')">Case 8: Do Not Call</button>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button id="btnRunCall" class="primary" style="flex:1;" onclick="simulateSingleCall()">Run LangGraph Call Simulation</button>
+            <button type="button" id="btnMic" onclick="startVoiceInput()">Speak (Mic)</button>
+            <button type="button" onclick="toggleTTS()" id="btnTts">Voice TTS: On</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0 14px;" />
+          <h3 style="margin:0 0 4px; font-size:0.92rem;">Real Phone Call via Twilio Trial</h3>
+          <p class="sub" style="margin:0 0 8px;">Calls your own Twilio-verified number using <code class="mono">/twilio/voice</code> &amp; <code class="mono">/twilio/gather</code>.</p>
+          <label for="twilioTo">Your Verified Phone Number (E.164)</label>
+          <input type="text" id="twilioTo" placeholder="+919876543210" />
+          <label for="twilioBaseUrl">Public Webhook URL (ngrok, optional if in .env)</label>
+          <input type="text" id="twilioBaseUrl" placeholder="https://xxxx.ngrok-free.app" />
+          <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
+            <button type="button" id="btnTwilio" class="secondary" onclick="placeTwilioCall()">Call My Phone via Twilio</button>
+            <span id="twilioStatus" style="font-size:0.78rem; color:var(--ink-muted);"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Agent Execution &amp; Structured State</h2>
+          <div id="simEmpty" class="sub">Trigger a simulated call on the left or run a batch/test suite above to inspect the LangGraph execution.</div>
+          <div id="simResult" style="display:none;">
+            <div class="meta-grid" id="simStats"></div>
+            <div id="simReasonBanner" class="banner"></div>
+            <h3>Call Transcript</h3>
+            <div class="transcript-box" id="simTranscript"></div>
+            <div class="split-2" style="margin-top:14px;">
+              <div>
+                <h3>Extracted JSON (Detail Agent)</h3>
+                <pre id="simExtracted"></pre>
+              </div>
+              <div>
+                <h3>RAG FAQ Lookup Result</h3>
+                <pre id="simRag"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 8 Test Cases -->
+    <section id="tabTests" class="tab-panel">
+      <div class="card">
+        <h2>Required 8 Test Cases — Automated Verification</h2>
+        <p class="sub">Click "Run All 8 Required Test Cases" above to execute every edge case against live Gemini + RAG + PostgreSQL + MongoDB.</p>
+        <div id="constraintBanner" class="banner ok" style="display:none;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Test Scenario</th>
+                <th>Visit / Customer</th>
+                <th>Call Outcome</th>
+                <th>Final Status</th>
+                <th>Human Handoff</th>
+                <th>One-Line Decision Reason &amp; Agent Reply</th>
+              </tr>
+            </thead>
+            <tbody id="testCasesBody">
+              <tr><td colspan="7">No test run loaded yet. Click "Run All 8 Required Test Cases".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PostgreSQL -->
+    <section id="tabPg" class="tab-panel">
+      <div class="card" style="margin-bottom:20px;">
+        <h2>Tomorrow's Schedule by Technician (3 Technicians)</h2>
+        <p class="sub">Enforced by <code class="mono">CONSTRAINT uq_technician_date_slot UNIQUE (technician_id, visit_date, time_slot)</code> so no technician slot can ever be booked twice.</p>
+        <div class="schedule-grid" id="techGrid"></div>
+        <h3>Demo SQL Query — Tomorrow's Schedule by Technician</h3>
+        <pre id="sqlQueryBox"></pre>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <h3>Waiting List (4 Customers)</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Wait ID</th><th>Customer</th><th>Pref. Slot</th><th>Appliance</th><th>Status</th></tr></thead>
+              <tbody id="waitlistBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Call Responses (PostgreSQL Audit)</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Visit</th><th>DTMF</th><th>Outcome</th><th>Raw Reply</th></tr></thead>
+              <tbody id="responsesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MongoDB -->
+    <section id="tabMongo" class="tab-panel">
+      <div class="split-2">
+        <div class="card">
+          <h2>MongoDB Query: Cases Sent to a Human</h2>
+          <pre id="mongoQueryBox">db.agent_decision_logs.find({"sent_to_human": true})</pre>
+          <div id="humanCasesList" style="margin-top:14px;"></div>
+        </div>
+        <div class="card">
+          <h2>Sample Saved Document (<code class="mono">agent_decision_logs</code>)</h2>
+          <p class="sub">Live document fetched from MongoDB alongside transcripts and extracted JSON.</p>
+          <pre id="sampleMongoDoc"></pre>
+          <h3 style="margin-top:18px;">Latest Saved Call Transcript</h3>
+          <pre id="sampleTranscriptDoc"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LangGraph, RAG, JSONL -->
+    <section id="tabArch" class="tab-panel">
+      <div class="split-2">
+        <div class="card">
+          <h2>LangGraph Agent Flow Diagram</h2>
+          <p class="sub">Auto-generated directly from the compiled <code class="mono">StateGraph</code>.</p>
+          <div id="mermaidContainer" style="overflow-x:auto; padding:8px;"></div>
+        </div>
+        <div class="card">
+          <h2>Live RAG FAQ &amp; Price-List Tester</h2>
+          <p class="sub">Test answered FAQs (e.g. "What is the visiting fee?") vs unknown costs ("How much will the repair cost?").</p>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="ragInput" value="What is the visiting fee and AC servicing price?" />
+            <button class="primary" onclick="askRag()">Query RAG</button>
+          </div>
+          <div class="presets" style="margin-top:8px;">
+            <button type="button" class="chip" onclick="document.getElementById('ragInput').value='What is the visiting fee?'; askRag();">Visiting Fee</button>
+            <button type="button" class="chip" onclick="document.getElementById('ragInput').value='How much will the repair cost?'; askRag();">Unknown Repair Cost</button>
+            <button type="button" class="chip" onclick="document.getElementById('ragInput').value='Do you provide a warranty?'; askRag();">Warranty</button>
+          </div>
+          <pre id="ragTestOut" style="margin-top:12px;">Click "Query RAG" to inspect FAISS retrieval + Gemini grounded output.</pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2>Fine-Tuning Sample Dataset (10 Hindi/Hinglish/English JSONL Examples)</h2>
+        <p class="sub">Stored at <code class="mono">data/finetuning_samples.jsonl</code> matching the Detail Agent JSON schema.</p>
+        <div style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>#</th><th>Customer Reply (Hindi / Hinglish / English)</th><th>Target Structured JSON</th></tr></thead>
+            <tbody id="jsonlBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+    window.__renderMermaid = async (code) => {
+      const container = document.getElementById("mermaidContainer");
+      if (!container || !code) return;
+      try {
+        const { svg } = await mermaid.render("langgraphSvg", code);
+        container.innerHTML = svg;
+      } catch (err) {
+        container.innerHTML = `<pre>${code}</pre>`;
+      }
+    };
+  </script>
+
+  <script>
+    let selectedDtmf = "1";
+    let selectedNoAnswer = false;
+    let ttsEnabled = true;
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function selectKey(key, noAns, btn) {
+      selectedDtmf = key;
+      selectedNoAnswer = noAns;
+      document.querySelectorAll(".key-btn").forEach(b => b.classList.remove("selected"));
+      if (btn) btn.classList.add("selected");
+    }
+
+    function applyPreset(key, noAns, replyText) {
+      selectedDtmf = key;
+      selectedNoAnswer = noAns;
+      document.getElementById("simReply").value = replyText || "";
+      document.querySelectorAll(".key-btn").forEach(b => {
+        const dk = b.dataset.key;
+        const match = (noAns && dk === "NO_ANSWER") || (!noAns && key === null && dk === "VOICE") || (!noAns && key === dk);
+        b.classList.toggle("selected", match);
+      });
+    }
+
+    function toggleTTS() {
+      ttsEnabled = !ttsEnabled;
+      document.getElementById("btnTts").textContent = `Voice TTS: ${ttsEnabled ? "On" : "Off"}`;
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+      u.rate = 1.03;
+      window.speechSynthesis.speak(u);
+    }
+
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Browser SpeechRecognition is not supported in this browser; please type your Hindi or English reply.");
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      const btn = document.getElementById("btnMic");
+      btn.textContent = "Listening…";
+      rec.onresult = (ev) => {
+        document.getElementById("simReply").value = ev.results[0][0].transcript;
+        btn.textContent = "Speak (Mic)";
+      };
+      rec.onerror = () => { btn.textContent = "Speak (Mic)"; };
+      rec.onend = () => { btn.textContent = "Speak (Mic)"; };
+      rec.start();
+    }
+
+    async function loadHealth() {
+      const res = await fetch("/api/health");
+      const h = await res.json();
+      const pills = [
+        `<span class="pill ${h.postgres_ok ? "ok" : "danger"}"><span class="dot"></span>PostgreSQL ${h.postgres_ok ? "Ready" : "Down"}</span>`,
+        `<span class="pill ${h.mongodb_ok ? "ok" : "danger"}"><span class="dot"></span>MongoDB ${h.mongodb_ok ? "Ready" : "Down"}</span>`,
+        `<span class="pill ${h.gemini_live ? "ok" : "warn"}"><span class="dot"></span>${h.gemini_live ? h.gemini_model + " Live" : "Gemini Fallback Mode"}</span>`,
+        `<span class="pill ${h.langsmith_live ? "ok" : "warn"}"><span class="dot"></span>${h.langsmith_live ? "LangSmith Live" : "LangSmith Local"}</span>`,
+        `<span class="pill ${h.twilio_live ? "ok" : "warn"}"><span class="dot"></span>${h.twilio_live ? "Twilio Live" : "Twilio Optional"}</span>`
+      ];
+      document.getElementById("healthPills").innerHTML = pills.join("");
+    }
+
+    async function placeTwilioCall() {
+      const btn = document.getElementById("btnTwilio");
+      const statusEl = document.getElementById("twilioStatus");
+      const toNum = document.getElementById("twilioTo").value.trim();
+      const baseUrl = document.getElementById("twilioBaseUrl").value.trim();
+      if (!toNum) {
+        statusEl.textContent = "Enter your verified phone number first.";
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = "Placing call…";
+      try {
+        const res = await fetch("/api/twilio/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            visit_id: document.getElementById("simVisit").value,
+            to_number: toNum,
+            webhook_base_url: baseUrl || null
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.detail || "Call failed";
+        } else {
+          statusEl.textContent = `Calling ${data.to} (SID: ${data.call_sid.slice(0, 10)}…)`;
+        }
+      } catch (err) {
+        statusEl.textContent = "Network error placing call.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshDashboard() {
+      const res = await fetch("/api/dashboard");
+      const d = await res.json();
+
+      // Populate visit selector
+      const sel = document.getElementById("simVisit");
+      const prevVal = sel.value;
+      sel.innerHTML = d.postgres.visits.map(v =>
+        `<option value="${v.visit_id}">${v.visit_id} · ${v.customer_name} (${v.appliance_type}, ${v.original_slot}) [${v.status}]</option>`
+      ).join("");
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+
+      // Render 3-technician schedule grid
+      const byTech = {};
+      d.postgres.technicians.forEach(t => { byTech[t.technician_id] = { tech: t, slots: [] }; });
+      d.postgres.final_schedule.forEach(row => {
+        if (byTech[row.technician_id]) byTech[row.technician_id].slots.push(row);
+      });
+      document.getElementById("techGrid").innerHTML = Object.values(byTech).map(({ tech, slots }) => `
+        <div class="card" style="padding:14px;">
+          <h3>${tech.technician_id} · ${tech.name}</h3>
+          <p class="sub" style="margin-bottom:8px;">${tech.specialty}</p>
+          ${slots.length === 0 ? `<div class="sub">No confirmed slots yet.</div>` : slots.map(s => `
+            <div class="slot-item ${s.booking_source === "WAITING_LIST" ? "waitlist" : "filled"}">
+              <div><strong>${s.time_slot}</strong> · ${s.visit_id} (${s.customer_name})</div>
+              <div style="color:var(--ink-muted); font-size:0.78rem;">${s.appliance_type || ""} · Source: <strong>${s.booking_source}</strong></div>
+              <div style="font-size:0.76rem; margin-top:3px;">${s.decision_reason}</div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+
+      document.getElementById("sqlQueryBox").textContent = d.sql_demo_query;
+
+      document.getElementById("waitlistBody").innerHTML = d.postgres.waiting_list.map(w => `
+        <tr>
+          <td class="mono">${w.wait_id}</td>
+          <td>${w.customer_name}</td>
+          <td class="mono">${w.preferred_slot}</td>
+          <td>${w.appliance_type}</td>
+          <td><span class="badge ${w.status === "PROMOTED" ? "ok" : ""}">${w.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("responsesBody").innerHTML = d.postgres.call_responses.map(r => `
+        <tr>
+          <td class="mono">${r.visit_id || "-"}</td>
+          <td class="mono">${r.dtmf_key || "-"}</td>
+          <td><span class="badge">${r.outcome}</span></td>
+          <td>${r.raw_reply || "-"}</td>
+        </tr>
+      `).join("");
+
+      // MongoDB human cases + sample doc
+      const humanCases = d.mongodb.human_handoff_cases || [];
+      document.getElementById("humanCasesList").innerHTML = humanCases.length === 0
+        ? `<p class="sub">No human handoff cases recorded yet.</p>`
+        : humanCases.map(c => `
+          <div class="slot-item waitlist">
+            <div><strong>${c.visit_id}</strong> · <span class="badge warn">${c.decision}</span></div>
+            <div style="font-size:0.8rem; margin-top:4px;">${c.human_handoff_reason || c.one_line_reason}</div>
+          </div>
+        `).join("");
+
+      const latestDecision = (d.mongodb.agent_decision_logs || [])[0] || null;
+      const latestTranscript = (d.mongodb.call_transcripts || [])[0] || null;
+      document.getElementById("sampleMongoDoc").textContent = latestDecision ? JSON.stringify(latestDecision, null, 2) : "No document yet.";
+      document.getElementById("sampleTranscriptDoc").textContent = latestTranscript ? JSON.stringify(latestTranscript, null, 2) : "No transcript yet.";
+
+      // Render 8 saved test cases if available
+      if (d.saved_test_cases) renderTestCases(d.saved_test_cases);
+
+      // Render JSONL
+      document.getElementById("jsonlBody").innerHTML = (d.finetuning_samples || []).map((row, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${row.messages[1].content}</td>
+          <td><pre style="margin:0; font-size:0.73rem;">${JSON.stringify(JSON.parse(row.messages[2].content), null, 2)}</pre></td>
+        </tr>
+      `).join("");
+
+      if (window.__renderMermaid && d.graph_mermaid) {
+        window.__renderMermaid(d.graph_mermaid);
+      }
+    }
+
+    function renderCallResult(r) {
+      document.getElementById("simEmpty").style.display = "none";
+      document.getElementById("simResult").style.display = "block";
+
+      document.getElementById("simStats").innerHTML = `
+        <div class="stat-box"><div class="k">Visit / Customer</div><div class="v">${r.visit_id} · ${r.customer_id}</div></div>
+        <div class="stat-box"><div class="k">Call Outcome</div><div class="v">${r.call_outcome}</div></div>
+        <div class="stat-box"><div class="k">Final Status</div><div class="v">${r.final_status}</div></div>
+        <div class="stat-box"><div class="k">Tech &amp; Slot</div><div class="v">${r.assigned_technician_id ? r.assigned_technician_id + " (" + r.assigned_slot + ")" : "Not Booked"}</div></div>
+        <div class="stat-box"><div class="k">Human Handoff</div><div class="v">${r.sent_to_human ? "YES (Escalated)" : "No"}</div></div>
+        ${r.waitlist_promoted_visit_id ? `<div class="stat-box"><div class="k">Waitlist Filled</div><div class="v">${r.waitlist_promoted_visit_id}</div></div>` : ""}
+      `;
+
+      const lsLink = r.langsmith_url ? ` · <a href="${r.langsmith_url}" target="_blank">Open LangSmith Trace ↗</a>` : "";
+      document.getElementById("simReasonBanner").innerHTML =
+        `<strong>One-line Decision Reason:</strong> ${r.one_line_reason}${lsLink}`;
+
+      document.getElementById("simTranscript").innerHTML = (r.transcript || []).map(t => `
+        <div class="turn ${t.speaker}">
+          <div class="speaker">${t.speaker.replaceAll("_", " ")}</div>
+          <div>${t.text}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("simExtracted").textContent = r.extracted_json ? JSON.stringify(r.extracted_json, null, 2) : "N/A (No Detail Agent extraction required)";
+      document.getElementById("simRag").textContent = r.rag_result ? JSON.stringify(r.rag_result, null, 2) : "N/A (No RAG question asked)";
+
+      speakText(r.agent_reply);
+    }
+
+    function renderTestCases(payload) {
+      const chk = payload.double_booking_constraint_check;
+      const banner = document.getElementById("constraintBanner");
+      banner.style.display = "block";
+      banner.textContent = `PostgreSQL Double-Booking Prevention Verified: ${chk.double_booking_blocked ? "BLOCKED (" + chk.db_error + ")" : "Not triggered"}`;
+
+      document.getElementById("testCasesBody").innerHTML = payload.test_cases.map(tc => {
+        const r = tc.result;
+        const badgeClass = r.final_status.includes("URGENT") ? "danger" : (r.sent_to_human ? "warn" : "ok");
+        return `
+          <tr>
+            <td><strong>${tc.case_number}</strong></td>
+            <td><strong>${tc.title}</strong></td>
+            <td class="mono">${r.visit_id}<br/><span style="color:var(--ink-muted)">${r.customer_id}</span></td>
+            <td><span class="badge">${r.call_outcome}</span></td>
+            <td><span class="badge ${badgeClass}">${r.final_status}</span></td>
+            <td>${r.sent_to_human ? '<span class="badge warn">YES</span>' : "No"}</td>
+            <td>
+              <div><strong>Reason:</strong> ${r.one_line_reason}</div>
+              <div style="color:var(--ink-muted); margin-top:4px;"><strong>Reply:</strong> ${r.agent_reply}</div>
+              ${tc.dnc_retry_verification ? `<div style="margin-top:4px; color:var(--ok);"><strong>Retry Check:</strong> ${tc.dnc_retry_verification.call_outcome} — ${tc.dnc_retry_verification.one_line_reason}</div>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function seedScenario() {
+      const btn = document.getElementById("btnSeed");
+      btn.disabled = true;
+      try {
+        await fetch("/api/seed", { method: "POST" });
+        await refreshDashboard();
+      } finally { btn.disabled = false; }
+    }
+
+    async function simulateSingleCall() {
+      const btn = document.getElementById("btnRunCall");
+      btn.disabled = true;
+      try {
+        const payload = {
+          visit_id: document.getElementById("simVisit").value,
+          dtmf_key: selectedDtmf,
+          no_answer: selectedNoAnswer,
+          customer_reply: document.getElementById("simReply").value.trim() || null,
+          channel: "voice"
+        };
+        const res = await fetch("/api/simulate/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        renderCallResult(data);
+        await refreshDashboard();
+      } finally { btn.disabled = false; }
+    }
+
+    async function runBatch() {
+      const btn = document.getElementById("btnBatch");
+      btn.disabled = true;
+      btn.textContent = "Running 10 Visits…";
+      try {
+        const res = await fetch("/api/simulate/batch", { method: "POST" });
+        const data = await res.json();
+        if (data.results && data.results.length) renderCallResult(data.results[0]);
+        await refreshDashboard();
+        switchTab("tabPg", document.querySelectorAll(".tab-btn")[2]);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Tomorrow's 10-Visit Batch";
+      }
+    }
+
+    async function runAllTests() {
+      const btn = document.getElementById("btnTests");
+      btn.disabled = true;
+      btn.textContent = "Running 8 Test Cases…";
+      try {
+        const res = await fetch("/api/simulate/test-cases", { method: "POST" });
+        const data = await res.json();
+        renderTestCases(data);
+        await refreshDashboard();
+        switchTab("tabTests", document.querySelectorAll(".tab-btn")[1]);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run All 8 Required Test Cases";
+      }
+    }
+
+    async function askRag() {
+      const q = document.getElementById("ragInput").value.trim();
+      if (!q) return;
+      const res = await fetch("/api/rag/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+      const data = await res.json();
+      document.getElementById("ragTestOut").textContent = JSON.stringify(data, null, 2);
+    }
+
+    loadHealth();
+    refreshDashboard();
+  </script>
+</body>
+</html>

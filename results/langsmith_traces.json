@@ -1,0 +1,15 @@
+{
+  "successful_trace": {
+    "run_name": "shramii-successful-trace-hindi-confirm",
+    "run_id": null,
+    "url": null,
+    "status": "CONFIRMED",
+    "one_line_reason": "Booked TECH-01 (Ramesh Verma) for VIS-001 in 09:00-11:00 (AC at Near Shanti Nagar Mandir)."
+  },
+  "failed_trace": {
+    "run_name": "shramii-failed-trace-slot-conflict-error",
+    "run_id": null,
+    "url": null,
+    "error": "Simulated scheduling transaction error on VIS-002: forced technician double-booking validation failure for LangSmith failed-trace capture."
+  }
+}

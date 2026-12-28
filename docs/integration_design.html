@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Page Integration Design — Shramii HomeCare Voice AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f3;
+      --card: #ffffff;
+      --ink: #161b1e;
+      --muted: #566067;
+      --border: #dce0d6;
+      --teal: #0f766e;
+      --teal-bg: #e6f4f1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --slate-bg: #f0f2ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      box-shadow: 0 4px 20px rgba(20, 26, 28, 0.05);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header h1 { margin: 0; font-size: 1.28rem; letter-spacing: -0.02em; }
+    .header p { margin: 2px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--teal-bg);
+      color: var(--teal);
+      border: 1px solid #b2dfd8;
+    }
+    .diagram-wrap {
+      background: #fbfcf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    svg { display: block; width: 100%; height: auto; min-width: 880px; }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .notes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+    .note-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      background: #fcfcfa;
+    }
+    .note-box h2 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .num {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.74rem;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .note-box ul { margin: 0; padding-left: 16px; }
+    .note-box li { margin-bottom: 5px; font-size: 0.8rem; color: #262e33; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      background: var(--slate-bg);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border: none; padding: 10px; max-width: 100%; }
+      @page { size: A4 landscape; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div>
+        <h1>Integration Design: Plugging Voice AI Scheduling into Existing Booking Platform</h1>
+        <p>Architecture overview covering APIs, Telephony &amp; CRM Webhooks, Dual-Database Tables, and Production Failure Handling (No-Code Blueprint)</p>
+      </div>
+      <div class="tag">1-PAGE ARCHITECTURE SHEET</div>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1060 360" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, sans-serif">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+          </marker>
+        </defs>
+
+        <!-- Existing Booking Platform -->
+        <rect x="18" y="34" width="215" height="145" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="125" y="58" text-anchor="middle" font-weight="700" font-size="13" fill="#1e3a8a">Existing Booking Platform</text>
+        <text x="125" y="76" text-anchor="middle" font-size="10.5" fill="#334155">(Core CRM, Billing &amp; Dispatch UI)</text>
+        <rect x="34" y="90" width="183" height="32" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+        <text x="125" y="110" text-anchor="middle" font-size="10.5" fill="#1e293b">Batch Trigger (T-1 Night Cron)</text>
+        <rect x="34" y="130" width="183" height="34" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+        <text x="125" y="151" text-anchor="middle" font-size="10.5" fill="#1e293b">Booking DB + Waitlist + Tech Roster</text>
+
+        <!-- Telephony Provider -->
+        <rect x="18" y="214" width="215" height="122" rx="10" fill="#f0f2ec" stroke="#475569" stroke-width="1.5"/>
+        <text x="125" y="238" text-anchor="middle" font-weight="700" font-size="13" fill="#0f172a">Telephony Gateway</text>
+        <text x="125" y="255" text-anchor="middle" font-size="10.5" fill="#475569">(Twilio / Exotel Voice + SMS)</text>
+        <rect x="34" y="268" width="183" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="125" y="284" text-anchor="middle" font-size="10" fill="#1e293b">Outbound Voice Call + DTMF</text>
+        <rect x="34" y="298" width="183" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="125" y="314" text-anchor="middle" font-size="10" fill="#1e293b">Hindi/EN ASR + SMS Fallback</text>
+
+        <!-- API & Webhook Adapter -->
+        <rect x="290" y="34" width="190" height="302" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="385" y="58" text-anchor="middle" font-weight="700" font-size="13" fill="#0a524c">Integration Adapter</text>
+        <text x="385" y="75" text-anchor="middle" font-size="10.5" fill="#475569">(FastAPI + Queue + Retries)</text>
+        <rect x="305" y="92" width="160" height="52" rx="7" fill="#e6f4f1" stroke="#99f6e4"/>
+        <text x="385" y="112" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f766e">REST Sync APIs</text>
+        <text x="385" y="128" text-anchor="middle" font-size="9.5" fill="#134e4a">/campaigns · /schedule · /handoff</text>
+        <rect x="305" y="156" width="160" height="58" rx="7" fill="#e6f4f1" stroke="#99f6e4"/>
+        <text x="385" y="176" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f766e">Webhook Verifier</text>
+        <text x="385" y="192" text-anchor="middle" font-size="9.5" fill="#134e4a">HMAC + Idempotency Keys</text>
+        <text x="385" y="205" text-anchor="middle" font-size="9.5" fill="#134e4a">call.dtmf · call.speech · status</text>
+        <rect x="305" y="226" width="160" height="94" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+        <text x="385" y="246" text-anchor="middle" font-weight="600" font-size="10.5" fill="#92400e">Resilience &amp; DLQ</text>
+        <text x="385" y="264" text-anchor="middle" font-size="9.5" fill="#78350f">• Rate-limit call pacing</text>
+        <text x="385" y="279" text-anchor="middle" font-size="9.5" fill="#78350f">• No-answer retry (+2h)</text>
+        <text x="385" y="294" text-anchor="middle" font-size="9.5" fill="#78350f">• Outbound Webhook DLQ</text>
+        <text x="385" y="309" text-anchor="middle" font-size="9.5" fill="#78350f">• Circuit breaker on LLM</text>
+
+        <!-- LangGraph Multi-Agent Core -->
+        <rect x="535" y="34" width="245" height="225" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="657" y="58" text-anchor="middle" font-weight="700" font-size="13" fill="#0a524c">LangGraph Agent Engine</text>
+        <text x="657" y="75" text-anchor="middle" font-size="10.5" fill="#134e4a">(Gemini 2.5 Flash + LangChain)</text>
+
+        <rect x="553" y="88" width="208" height="32" rx="6" fill="#ffffff" stroke="#5eead4"/>
+        <text x="657" y="108" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f172a">1. Calling Agent (IVR 1 / 2 / 3 / DNC)</text>
+
+        <rect x="553" y="128" width="208" height="32" rx="6" fill="#ffffff" stroke="#5eead4"/>
+        <text x="657" y="148" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f172a">2. Detail Agent (HI/EN → JSON)</text>
+
+        <rect x="553" y="168" width="208" height="32" rx="6" fill="#ffffff" stroke="#5eead4"/>
+        <text x="657" y="188" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f172a">3. RAG FAQ + Price List (FAISS)</text>
+
+        <rect x="553" y="208" width="208" height="34" rx="6" fill="#ffffff" stroke="#0f766e"/>
+        <text x="657" y="229" text-anchor="middle" font-weight="600" font-size="10.5" fill="#0f172a">4. Decision Agent (Schedule + Backfill)</text>
+
+        <!-- Human Desk + LangSmith -->
+        <rect x="535" y="274" width="245" height="62" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+        <text x="657" y="297" text-anchor="middle" font-weight="700" font-size="12" fill="#92400e">Human Handoff Queue &amp; LangSmith</text>
+        <text x="657" y="315" text-anchor="middle" font-size="10" fill="#78350f">Urgent safety · Vague slots · Unknown RAG · Traces</text>
+
+        <!-- Databases -->
+        <rect x="835" y="34" width="207" height="145" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+        <text x="938" y="57" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e3a8a">PostgreSQL (ACID)</text>
+        <text x="938" y="75" text-anchor="middle" font-size="10" fill="#334155">customers · technicians · visits</text>
+        <text x="938" y="91" text-anchor="middle" font-size="10" fill="#334155">waiting_list · call_responses</text>
+        <text x="938" y="107" text-anchor="middle" font-size="10" fill="#334155">final_schedule · outbox_events</text>
+        <rect x="849" y="119" width="179" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="938" y="137" text-anchor="middle" font-weight="600" font-size="9.5" fill="#1d4ed8">UNIQUE(technician_id,</text>
+        <text x="938" y="152" text-anchor="middle" font-weight="600" font-size="9.5" fill="#1d4ed8">visit_date, time_slot)</text>
+
+        <rect x="835" y="198" width="207" height="138" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="938" y="221" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0a524c">MongoDB (Documents)</text>
+        <rect x="850" y="234" width="177" height="26" rx="5" fill="#e6f4f1"/>
+        <text x="938" y="251" text-anchor="middle" font-size="10" fill="#134e4a">call_transcripts (HI/EN turns)</text>
+        <rect x="850" y="266" width="177" height="26" rx="5" fill="#e6f4f1"/>
+        <text x="938" y="283" text-anchor="middle" font-size="10" fill="#134e4a">extracted_json (Detail output)</text>
+        <rect x="850" y="298" width="177" height="26" rx="5" fill="#fef3c7"/>
+        <text x="938" y="315" text-anchor="middle" font-size="10" fill="#92400e">agent_decision_logs (sent_to_human)</text>
+
+        <!-- Connectors -->
+        <line x1="233" y1="108" x2="290" y2="108" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="290" y1="138" x2="233" y2="138" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+        <line x1="233" y1="278" x2="290" y2="188" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="290" y1="200" x2="233" y2="305" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+        <line x1="480" y1="148" x2="535" y2="148" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+        <line x1="535" y1="185" x2="480" y2="185" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="657" y1="259" x2="657" y2="274" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+        <line x1="780" y1="110" x2="835" y2="110" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="780" y1="235" x2="835" y2="255" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+      </svg>
+    </div>
+
+    <div class="notes-grid">
+      <div class="note-box">
+        <h2><span class="num">1</span>Platform APIs</h2>
+        <ul>
+          <li><code>POST /v1/campaigns/tomorrow</code>: Booking platform pushes tomorrow's booked visits, technician roster, and ranked waitlist each evening.</li>
+          <li><code>GET /v1/schedule/tomorrow</code>: Returns locked technician assignments grouped by technician and time window.</li>
+          <li><code>POST /v1/handoff/{visit_id}/resolve</code>: Ops console commits manual resolution back into platform + PostgreSQL.</li>
+          <li><code>GET /v1/customers/{id}/dnc</code>: Syncs Do-Not-Call opt-outs globally across CRM campaigns.</li>
+        </ul>
+      </div>
+
+      <div class="note-box">
+        <h2><span class="num">2</span>Webhooks &amp; Events</h2>
+        <ul>
+          <li><strong>Inbound (Twilio / Exotel):</strong> <code>call.initiated</code>, <code>call.dtmf</code> (1/2/3/invalid), <code>call.speech</code> (Hindi/English ASR transcript), <code>call.status</code> (<code>no-answer</code>, <code>busy</code>).</li>
+          <li><strong>Outbound (to Booking Platform):</strong> <code>visit.confirmed</code>, <code>visit.cancelled_waitlist_filled</code>, <code>visit.rescheduled</code>, <code>visit.human_handoff</code>, <code>customer.opt_out</code>.</li>
+          <li><strong>Security:</strong> HMAC-SHA256 signature verification and <code>X-Idempotency-Key</code> (<code>call_sid + attempt</code>) prevent duplicate state transitions.</li>
+        </ul>
+      </div>
+
+      <div class="note-box">
+        <h2><span class="num">3</span>Database Tables &amp; Split</h2>
+        <ul>
+          <li><strong>PostgreSQL (Strict ACID):</strong> <code>customers</code> (<code>do_not_call</code>), <code>technicians</code>, <code>visits</code>, <code>waiting_list</code>, <code>call_responses</code>, <code>final_schedule</code>, and <code>outbox_events</code>.</li>
+          <li><strong>Zero Double-Booking:</strong> <code>UNIQUE(technician_id, visit_date, time_slot)</code> + row-level <code>FOR UPDATE SKIP LOCKED</code> on waitlist promotion.</li>
+          <li><strong>MongoDB (Unstructured Logs):</strong> <code>call_transcripts</code>, <code>extracted_json</code>, and <code>agent_decision_logs</code> indexed on <code>sent_to_human</code>.</li>
+        </ul>
+      </div>
+
+      <div class="note-box">
+        <h2><span class="num">4</span>Failure Handling</h2>
+        <ul>
+          <li><strong>No Answer / Wrong Key:</strong> Log to <code>call_responses</code>; retry twice (+2h backoff) then send SMS confirmation link.</li>
+          <li><strong>Slot Full / Race Condition:</strong> DB unique constraint blocks double booking; Decision Agent offers open windows &amp; flags human callback.</li>
+          <li><strong>LLM / RAG Uncertainty:</strong> Timeout circuit breaker routes to human; unknown costs or burning-smell safety alerts escalate immediately.</li>
+          <li><strong>Webhook Outage:</strong> Outbox pattern + Dead-Letter Queue (DLQ) guarantees zero lost CRM updates.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

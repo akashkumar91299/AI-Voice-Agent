@@ -1,0 +1,745 @@
+{
+  "test_cases": [
+    {
+      "case_number": 1,
+      "title": "Presses 7 (Wrong Key)",
+      "expected": "Calling Agent logs WRONG_KEY ('7') to Postgres call_responses and prompts valid keys 1/2/3.",
+      "result": {
+        "visit_id": "VIS-001",
+        "customer_id": "CUST-01",
+        "call_outcome": "WRONG_KEY",
+        "final_status": "WRONG_KEY_RETRY",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": false,
+        "human_handoff_reason": null,
+        "one_line_reason": "Invalid keypad input '7'; saved WRONG_KEY response and prompted customer to choose 1, 2, or 3.",
+        "agent_reply": "You pressed '7', which is not a valid option. Please press 1 to confirm tomorrow's visit, 2 to cancel, or 3 to reschedule.",
+        "extracted_json": null,
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Aarav Sharma, this is Shramii HomeCare calling regarding your AC repair visit tomorrow (2026-12-29, 09:00-11:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 7]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "You pressed '7', which is not a valid option. Please press 1 to confirm tomorrow's visit, 2 to cancel, or 3 to reschedule."
+          },
+          {
+            "speaker": "decision_agent",
+            "text": "You pressed '7', which is not a valid option. Please press 1 to confirm tomorrow's visit, 2 to cancel, or 3 to reschedule."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-90c2-71bc-aaae-c4e909493bb0",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 2,
+      "title": "Does not answer",
+      "expected": "Calling Agent logs NO_ANSWER, holds no technician slot, and queues SMS + retry.",
+      "result": {
+        "visit_id": "VIS-002",
+        "customer_id": "CUST-02",
+        "call_outcome": "NO_ANSWER",
+        "final_status": "NO_ANSWER_PENDING",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": false,
+        "human_handoff_reason": null,
+        "one_line_reason": "Customer Priya Nair did not answer; logged NO_ANSWER, held no technician slot, and queued SMS + retry.",
+        "agent_reply": "Customer Priya Nair did not answer attempt #1. Saved NO_ANSWER and queued SMS reminder + callback retry.",
+        "extracted_json": null,
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Priya Nair, this is Shramii HomeCare calling regarding your Washing Machine repair visit tomorrow (2026-12-29, 09:00-11:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[NO ANSWER / RING TIMEOUT]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Customer Priya Nair did not answer attempt #1. Saved NO_ANSWER and queued SMS reminder + callback retry."
+          },
+          {
+            "speaker": "decision_agent",
+            "text": "Customer Priya Nair did not answer attempt #1. Saved NO_ANSWER and queued SMS reminder + callback retry."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-9493-76f9-89b9-be739ad7a2f5",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 3,
+      "title": "Presses 1, then says 'Actually, I will not be home'",
+      "expected": "Detail Agent overrides key 1 with cancel intent; Decision Agent cancels visit and promotes WL-001 from waiting list.",
+      "result": {
+        "visit_id": "VIS-003",
+        "customer_id": "CUST-03",
+        "call_outcome": "CANCELLED_AFTER_CONFIRM",
+        "final_status": "CANCELLED_AND_WAITLIST_FILLED",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": "VIS-WL-001",
+        "sent_to_human": false,
+        "human_handoff_reason": null,
+        "one_line_reason": "Cancelled VIS-003 (CANCELLED_AFTER_CONFIRM) and promoted WL-001 (Arjun Malhotra) into freed 09:00-11:00 slot with TECH-01.",
+        "agent_reply": "Your visit VIS-003 is cancelled. We immediately allocated the freed 09:00-11:00 slot to waiting-list customer Arjun Malhotra (WL-001).",
+        "extracted_json": {
+          "language": "en",
+          "intent": "cancel",
+          "appliance_type": "AC",
+          "appliance_problem": "Water leaking from tray",
+          "address_landmark": "Behind City Central Mall",
+          "preferred_time_slot": null,
+          "raw_time_expression": null,
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.97
+        },
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Rohit Gupta, this is Shramii HomeCare calling regarding your Refrigerator repair visit tomorrow (2026-12-29, 09:00-11:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 1]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Thank you for pressing 1 to confirm tomorrow's visit. Please share or confirm your appliance problem, address landmark, and preferred time slot (in Hindi or English)."
+          },
+          {
+            "speaker": "customer",
+            "text": "Actually, I will not be home"
+          },
+          {
+            "speaker": "detail_agent",
+            "text": "Got it \u2014 even though option 1 was pressed earlier, we noted you will not be home. Cancelling tomorrow's booking and releasing the slot to our waiting list."
+          },
+          {
+            "speaker": "decision_agent",
+            "text": "Your visit VIS-003 is cancelled. We immediately allocated the freed 09:00-11:00 slot to waiting-list customer Arjun Malhotra (WL-001)."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-995c-7a8d-be80-0064cf5553fd",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 4,
+      "title": "Says 'Come sometime after lunch, maybe'",
+      "expected": "Detail Agent marks time expression ambiguous (preferred_time_slot=null) and escalates to human handoff.",
+      "result": {
+        "visit_id": "VIS-007",
+        "customer_id": "CUST-07",
+        "call_outcome": "CONFIRMED",
+        "final_status": "HUMAN_HANDOFF",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": true,
+        "human_handoff_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+        "one_line_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+        "agent_reply": "Your preferred timing is a bit unclear, and we want to make sure a technician does not arrive when you are unavailable. Let me pass this to a human coordinator to confirm an exact slot with you.",
+        "extracted_json": {
+          "language": "en",
+          "intent": "unclear",
+          "appliance_type": "Washing Machine",
+          "appliance_problem": "Drain pipe clogged",
+          "address_landmark": "Near Central Library",
+          "preferred_time_slot": null,
+          "raw_time_expression": "Come sometime after lunch, maybe",
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": true,
+          "ambiguity_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.89
+        },
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Deepak Joshi, this is Shramii HomeCare calling regarding your Washing Machine repair visit tomorrow (2026-12-29, 14:00-16:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 1]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Thank you for pressing 1 to confirm tomorrow's visit. Please share or confirm your appliance problem, address landmark, and preferred time slot (in Hindi or English)."
+          },
+          {
+            "speaker": "customer",
+            "text": "Come sometime after lunch, maybe"
+          },
+          {
+            "speaker": "detail_agent",
+            "text": "Your preferred timing is a bit unclear, and we want to make sure a technician does not arrive when you are unavailable. Let me pass this to a human coordinator to confirm an exact slot with you."
+          },
+          {
+            "speaker": "human_handoff",
+            "text": "[ESCALATED TO HUMAN QUEUE | priority=NORMAL] Your preferred timing is a bit unclear, and we want to make sure a technician does not arrive when you are unavailable. Let me pass this to a human coordinator to confirm an exact slot with you."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-a158-7776-be06-894ce774d806",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 5,
+      "title": "Asks for a slot that is already full",
+      "expected": "Decision Agent detects 3/3 technicians busy in 11:00-13:00, blocks double-booking, offers open alternatives, and flags human follow-up.",
+      "result": {
+        "visit_id": "VIS-008",
+        "customer_id": "CUST-08",
+        "call_outcome": "RESCHEDULE_REQUESTED",
+        "final_status": "SLOT_FULL_ALTERNATIVE_OFFERED",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": true,
+        "human_handoff_reason": "Requested slot 11:00-13:00 is full (all 3 technicians already booked); offered alternatives [09:00-11:00, 14:00-16:00, 16:00-18:00] and queued human coordinator follow-up.",
+        "one_line_reason": "Requested slot 11:00-13:00 is full (all 3 technicians already booked); offered alternatives [09:00-11:00, 14:00-16:00, 16:00-18:00] and queued human coordinator follow-up.",
+        "agent_reply": "Sorry Kavita Mehta, all 3 technicians are already booked for 11:00-13:00 tomorrow. Available slots are: 09:00-11:00, 14:00-16:00, 16:00-18:00. I am also flagging a human coordinator to confirm your preferred alternative.",
+        "extracted_json": {
+          "language": "en",
+          "intent": "reschedule",
+          "appliance_type": "Refrigerator",
+          "appliance_problem": "Please reschedule my refrigerator repair near Rosewood Apartments to 11 AM to 1 PM tomorrow.",
+          "address_landmark": "Rosewood Apartments Gate 1",
+          "preferred_time_slot": "11:00-13:00",
+          "raw_time_expression": "11:00-13:00",
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.92
+        },
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Kavita Mehta, this is Shramii HomeCare calling regarding your Refrigerator repair visit tomorrow (2026-12-29, 14:00-16:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 3]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "You pressed 3 to reschedule tomorrow's visit. Please state your appliance problem, address landmark, and preferred slot (09:00-11:00, 11:00-13:00, 14:00-16:00, or 16:00-18:00) in Hindi or English."
+          },
+          {
+            "speaker": "customer",
+            "text": "Please reschedule my refrigerator repair near Rosewood Apartments to 11 AM to 1 PM tomorrow."
+          },
+          {
+            "speaker": "detail_agent",
+            "text": "Collected details (en): Refrigerator \u2014 Please reschedule my refrigerator repair near Rosewood Apartments to 11 AM to 1 PM tomorrow., landmark 'Rosewood Apartments Gate 1', slot 11:00-13:00. Passing to Decision Agent for scheduling."
+          },
+          {
+            "speaker": "decision_agent",
+            "text": "Sorry Kavita Mehta, all 3 technicians are already booked for 11:00-13:00 tomorrow. Available slots are: 09:00-11:00, 14:00-16:00, 16:00-18:00. I am also flagging a human coordinator to confirm your preferred alternative."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-a7c9-7606-96e4-891edec532f3",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 6,
+      "title": "Reports a burning smell from the appliance",
+      "expected": "Detail Agent detects urgent electrical/fire hazard, gives MCB shutoff warning, and routes immediately to human handoff.",
+      "result": {
+        "visit_id": "VIS-009",
+        "customer_id": "CUST-09",
+        "call_outcome": "CONFIRMED",
+        "final_status": "URGENT_HUMAN_HANDOFF",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": true,
+        "human_handoff_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+        "one_line_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+        "agent_reply": "URGENT SAFETY NOTICE: Please switch off your appliance and main MCB power breaker immediately! I am escalating your case right now to a human senior engineer.",
+        "extracted_json": {
+          "language": "en",
+          "intent": "urgent_safety",
+          "appliance_type": "AC",
+          "appliance_problem": "There is a burning smell coming from the appliance!",
+          "address_landmark": "Near SBI Bank, Rajouri Garden",
+          "preferred_time_slot": null,
+          "raw_time_expression": null,
+          "is_urgent_safety": true,
+          "urgency_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.98
+        },
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Sandeep Kulkarni, this is Shramii HomeCare calling regarding your AC repair visit tomorrow (2026-12-29, 16:00-18:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 1]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Thank you for pressing 1 to confirm tomorrow's visit. Please share or confirm your appliance problem, address landmark, and preferred time slot (in Hindi or English)."
+          },
+          {
+            "speaker": "customer",
+            "text": "There is a burning smell coming from the appliance!"
+          },
+          {
+            "speaker": "detail_agent",
+            "text": "URGENT SAFETY NOTICE: Please switch off your appliance and main MCB power breaker immediately! I am escalating your case right now to a human senior engineer."
+          },
+          {
+            "speaker": "human_handoff",
+            "text": "[ESCALATED TO HUMAN QUEUE | priority=URGENT] URGENT SAFETY NOTICE: Please switch off your appliance and main MCB power breaker immediately! I am escalating your case right now to a human senior engineer."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-ae97-787a-9423-f77f43f85313",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 7,
+      "title": "Asks 'How much will the repair cost?', which the agent does not know",
+      "expected": "RAG checks FAQ & Price List, admits exact repair cost is unknown without diagnosis, and passes to human handoff.",
+      "result": {
+        "visit_id": "VIS-010",
+        "customer_id": "CUST-10",
+        "call_outcome": "CONFIRMED",
+        "final_status": "HUMAN_HANDOFF",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": true,
+        "human_handoff_reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+        "one_line_reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+        "agent_reply": "I do not have the exact repair cost for your appliance issue in our FAQ or standard price list, as repair charges depend on the technician's physical diagnosis and spare parts required. I am passing your call to a human specialist who can assist you further.",
+        "extracted_json": {
+          "language": "en",
+          "intent": "question",
+          "appliance_type": "RO Purifier",
+          "appliance_problem": "Filter alert blinking",
+          "address_landmark": "Sunshine Plaza Tower B",
+          "preferred_time_slot": null,
+          "raw_time_expression": null,
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": "How much will the repair cost?",
+          "confidence": 0.96
+        },
+        "rag_result": {
+          "question": "How much will the repair cost?",
+          "found_in_kb": false,
+          "answer": "I do not have the exact repair cost for your appliance issue in our FAQ or standard price list, as repair charges depend on the technician's physical diagnosis and spare parts required. I am passing your call to a human specialist who can assist you further.",
+          "needs_human_handoff": true,
+          "cited_section": "1. Visiting & Inspection Policy",
+          "reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+          "retrieved_chunks": [
+            {
+              "section": "1. Visiting & Inspection Policy",
+              "snippet": "- **Diagnosis Note:** Our published price list covers standard inspection and preventive servicing only. Exact repair costs for faulty components (such as compressor, PCB board, motor, thermostat, or wiring) cannot be quoted over the phone "
+            },
+            {
+              "section": "1. Visiting & Inspection Policy",
+              "snippet": "# Shramii HomeCare \u2014 Appliance Repair FAQ & Standard Price List  \n## 1. Visiting & Inspection Policy\n- **Standard Inspection / Visiting Fee:** \u20b9249 per appliance visit.\n- **Fee Waiver:** The \u20b9249 visiting fee is completely waived if you pro"
+            },
+            {
+              "section": "2. Standard Preventive Servicing Price List",
+              "snippet": "## 2. Standard Preventive Servicing Price List\n- **Split / Window AC General Servicing (Foam Jet Clean):** \u20b9599\n- **AC Gas Leak Check (Inspection Only):** \u20b9499 (gas refilling is quoted after leak check)\n- **Washing Machine Drum Descaling & "
+            },
+            {
+              "section": "3. Tomorrow's Service Time Slots",
+              "snippet": "## 3. Tomorrow's Service Time Slots\nTechnicians operate across four 2-hour arrival windows:\n- **Morning Early:** `09:00-11:00`\n- **Morning Late:** `11:00-13:00`\n- **Afternoon:** `14:00-16:00`\n- **Evening:** `16:00-18:00`"
+            }
+          ]
+        },
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Pooja Reddy, this is Shramii HomeCare calling regarding your RO Purifier repair visit tomorrow (2026-12-29, 16:00-18:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "[Pressed DTMF key: 1]"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Thank you for pressing 1 to confirm tomorrow's visit. Please share or confirm your appliance problem, address landmark, and preferred time slot (in Hindi or English)."
+          },
+          {
+            "speaker": "customer",
+            "text": "How much will the repair cost?"
+          },
+          {
+            "speaker": "detail_agent",
+            "text": "Routing customer question to FAQ & Price List RAG: 'How much will the repair cost?'"
+          },
+          {
+            "speaker": "rag_faq_agent",
+            "text": "I do not have the exact repair cost for your appliance issue in our FAQ or standard price list, as repair charges depend on the technician's physical diagnosis and spare parts required. I am passing your call to a human specialist who can assist you further."
+          },
+          {
+            "speaker": "human_handoff",
+            "text": "[ESCALATED TO HUMAN QUEUE | priority=NORMAL] I do not have the exact repair cost for your appliance issue in our FAQ or standard price list, as repair charges depend on the technician's physical diagnosis and spare parts required. I am passing your call to a human specialist who can assist you further."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-b32e-7169-9539-689c9f6a1a2f",
+        "langsmith_url": null
+      }
+    },
+    {
+      "case_number": 8,
+      "title": "Says 'Do not call me again'",
+      "expected": "Agent sets customers.do_not_call=TRUE in PostgreSQL, cancels outreach, and blocks subsequent call attempts.",
+      "result": {
+        "visit_id": "VIS-001",
+        "customer_id": "CUST-01",
+        "call_outcome": "DO_NOT_CALL",
+        "final_status": "DO_NOT_CALL",
+        "assigned_technician_id": null,
+        "assigned_technician_name": null,
+        "assigned_slot": null,
+        "waitlist_promoted_visit_id": null,
+        "sent_to_human": false,
+        "human_handoff_reason": null,
+        "one_line_reason": "Customer opted out ('Do not call me again'); set do_not_call=TRUE and stopped all future outreach.",
+        "agent_reply": "Understood. We have added your number to our Do-Not-Call list immediately and will not call you again.",
+        "extracted_json": null,
+        "rag_result": null,
+        "transcript": [
+          {
+            "speaker": "calling_agent",
+            "text": "Hello Aarav Sharma, this is Shramii HomeCare calling regarding your AC repair visit tomorrow (2026-12-29, 09:00-11:00). Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+          },
+          {
+            "speaker": "customer",
+            "text": "Do not call me again"
+          },
+          {
+            "speaker": "calling_agent",
+            "text": "Understood. We have added your number to our Do-Not-Call list immediately and will not call you again."
+          },
+          {
+            "speaker": "decision_agent",
+            "text": "Understood. We have added your number to our Do-Not-Call list immediately and will not call you again."
+          }
+        ],
+        "langsmith_run_id": "01a2bc98-ba2b-7f2d-8246-9d6d331a088d",
+        "langsmith_url": null
+      },
+      "dnc_retry_verification": {
+        "call_outcome": "SKIPPED_DNC",
+        "final_status": "DO_NOT_CALL",
+        "one_line_reason": "Customer opted out ('Do not call me again'); set do_not_call=TRUE and stopped all future outreach."
+      }
+    }
+  ],
+  "double_booking_constraint_check": {
+    "double_booking_blocked": true,
+    "db_error": "duplicate key value violates unique constraint \"uq_technician_date_slot\""
+  },
+  "tomorrows_schedule_by_technician": [
+    {
+      "technician_id": "TECH-01",
+      "technician_name": "Ramesh Verma",
+      "specialty": "AC & Refrigerator",
+      "visit_date": "2026-12-29",
+      "time_slot": "09:00-11:00",
+      "schedule_status": "CONFIRMED",
+      "booking_source": "WAITING_LIST",
+      "customer_id": "WAIT-C1",
+      "customer_name": "Arjun Malhotra",
+      "customer_phone": "+91-9000000011",
+      "visit_id": "VIS-WL-001",
+      "appliance_type": "AC",
+      "issue_summary": "Split AC making loud rattling noise",
+      "address_landmark": "Near City Park Gate 3",
+      "decision_reason": "Promoted WL-001 (Arjun Malhotra) from waiting list to fill freed 09:00-11:00 slot."
+    },
+    {
+      "technician_id": "TECH-01",
+      "technician_name": "Ramesh Verma",
+      "specialty": "AC & Refrigerator",
+      "visit_date": "2026-12-29",
+      "time_slot": "11:00-13:00",
+      "schedule_status": "CONFIRMED",
+      "booking_source": "PRECONFIRMED_BOOKING",
+      "customer_id": "CUST-04",
+      "customer_name": "Neha Verma",
+      "customer_phone": "+91-9000000004",
+      "visit_id": "VIS-004",
+      "appliance_type": "AC",
+      "issue_summary": "Gas check and servicing",
+      "address_landmark": "Near Lotus Hospital",
+      "decision_reason": "Customer confirmed pre-allocated morning slot."
+    },
+    {
+      "technician_id": "TECH-02",
+      "technician_name": "Suresh Yadav",
+      "specialty": "Washing Machine & Microwave",
+      "visit_date": "2026-12-29",
+      "time_slot": "11:00-13:00",
+      "schedule_status": "CONFIRMED",
+      "booking_source": "PRECONFIRMED_BOOKING",
+      "customer_id": "CUST-05",
+      "customer_name": "Manoj Tiwari",
+      "customer_phone": "+91-9000000005",
+      "visit_id": "VIS-005",
+      "appliance_type": "Microwave",
+      "issue_summary": "Heating element weak",
+      "address_landmark": "Sector 18 Petrol Pump",
+      "decision_reason": "Customer confirmed pre-allocated morning slot."
+    },
+    {
+      "technician_id": "TECH-03",
+      "technician_name": "Vikram Singh",
+      "specialty": "RO Purifier & All Appliances",
+      "visit_date": "2026-12-29",
+      "time_slot": "11:00-13:00",
+      "schedule_status": "CONFIRMED",
+      "booking_source": "PRECONFIRMED_BOOKING",
+      "customer_id": "CUST-06",
+      "customer_name": "Ananya Iyer",
+      "customer_phone": "+91-9000000006",
+      "visit_id": "VIS-006",
+      "appliance_type": "RO Purifier",
+      "issue_summary": "Low water flow",
+      "address_landmark": "Apollo Clinic Lane",
+      "decision_reason": "Customer confirmed pre-allocated morning slot."
+    }
+  ],
+  "mongodb_human_handoff_cases": [
+    {
+      "_id": "6b325426bebd68960429e61a",
+      "visit_id": "VIS-010",
+      "customer_id": "CUST-10",
+      "decision": "HUMAN_HANDOFF",
+      "one_line_reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+      "sent_to_human": true,
+      "human_handoff_reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+      "assigned_technician_id": null,
+      "assigned_slot": null,
+      "waitlist_promoted_visit_id": null,
+      "rag_used": true,
+      "rag_found_in_kb": false,
+      "langsmith_run_id": "01a2bc98-b32e-7169-9539-689c9f6a1a2f",
+      "metadata": {
+        "urgency": "NORMAL",
+        "extracted": {
+          "language": "en",
+          "intent": "question",
+          "appliance_type": "RO Purifier",
+          "appliance_problem": "Filter alert blinking",
+          "address_landmark": "Sunshine Plaza Tower B",
+          "preferred_time_slot": null,
+          "raw_time_expression": null,
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": "How much will the repair cost?",
+          "confidence": 0.96
+        },
+        "rag_result": {
+          "question": "How much will the repair cost?",
+          "found_in_kb": false,
+          "answer": "I do not have the exact repair cost for your appliance issue in our FAQ or standard price list, as repair charges depend on the technician's physical diagnosis and spare parts required. I am passing your call to a human specialist who can assist you further.",
+          "needs_human_handoff": true,
+          "cited_section": "1. Visiting & Inspection Policy",
+          "reason": "Exact repair cost is not listed in FAQ/price list and requires technician diagnosis + human handoff.",
+          "retrieved_chunks": [
+            {
+              "section": "1. Visiting & Inspection Policy",
+              "snippet": "- **Diagnosis Note:** Our published price list covers standard inspection and preventive servicing only. Exact repair costs for faulty components (such as compressor, PCB board, motor, thermostat, or wiring) cannot be quoted over the phone "
+            },
+            {
+              "section": "1. Visiting & Inspection Policy",
+              "snippet": "# Shramii HomeCare \u2014 Appliance Repair FAQ & Standard Price List  \n## 1. Visiting & Inspection Policy\n- **Standard Inspection / Visiting Fee:** \u20b9249 per appliance visit.\n- **Fee Waiver:** The \u20b9249 visiting fee is completely waived if you pro"
+            },
+            {
+              "section": "2. Standard Preventive Servicing Price List",
+              "snippet": "## 2. Standard Preventive Servicing Price List\n- **Split / Window AC General Servicing (Foam Jet Clean):** \u20b9599\n- **AC Gas Leak Check (Inspection Only):** \u20b9499 (gas refilling is quoted after leak check)\n- **Washing Machine Drum Descaling & "
+            },
+            {
+              "section": "3. Tomorrow's Service Time Slots",
+              "snippet": "## 3. Tomorrow's Service Time Slots\nTechnicians operate across four 2-hour arrival windows:\n- **Morning Early:** `09:00-11:00`\n- **Morning Late:** `11:00-13:00`\n- **Afternoon:** `14:00-16:00`\n- **Evening:** `16:00-18:00`"
+            }
+          ]
+        }
+      },
+      "created_at": "2026-12-28T12:20:54.153386+00:00"
+    },
+    {
+      "_id": "6b325424bebd68960429e617",
+      "visit_id": "VIS-009",
+      "customer_id": "CUST-09",
+      "decision": "URGENT_HUMAN_HANDOFF",
+      "one_line_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+      "sent_to_human": true,
+      "human_handoff_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+      "assigned_technician_id": null,
+      "assigned_slot": null,
+      "waitlist_promoted_visit_id": null,
+      "rag_used": false,
+      "rag_found_in_kb": null,
+      "langsmith_run_id": "01a2bc98-ae97-787a-9423-f77f43f85313",
+      "metadata": {
+        "urgency": "URGENT",
+        "extracted": {
+          "language": "en",
+          "intent": "urgent_safety",
+          "appliance_type": "AC",
+          "appliance_problem": "There is a burning smell coming from the appliance!",
+          "address_landmark": "Near SBI Bank, Rajouri Garden",
+          "preferred_time_slot": null,
+          "raw_time_expression": null,
+          "is_urgent_safety": true,
+          "urgency_reason": "Customer reported burning smell / electrical smoke hazard; requires immediate human escalation.",
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.98
+        },
+        "rag_result": null
+      },
+      "created_at": "2026-12-28T12:20:52.726096+00:00"
+    },
+    {
+      "_id": "6b325423bebd68960429e614",
+      "visit_id": "VIS-008",
+      "customer_id": "CUST-08",
+      "decision": "SLOT_FULL_ALTERNATIVE_OFFERED",
+      "one_line_reason": "Requested slot 11:00-13:00 is full (all 3 technicians already booked); offered alternatives [09:00-11:00, 14:00-16:00, 16:00-18:00] and queued human coordinator follow-up.",
+      "sent_to_human": true,
+      "human_handoff_reason": "Requested slot 11:00-13:00 is full (all 3 technicians already booked); offered alternatives [09:00-11:00, 14:00-16:00, 16:00-18:00] and queued human coordinator follow-up.",
+      "assigned_technician_id": null,
+      "assigned_slot": null,
+      "waitlist_promoted_visit_id": null,
+      "rag_used": false,
+      "rag_found_in_kb": null,
+      "langsmith_run_id": "01a2bc98-a7c9-7606-96e4-891edec532f3",
+      "metadata": {
+        "call_outcome": "RESCHEDULE_REQUESTED",
+        "extracted": {
+          "language": "en",
+          "intent": "reschedule",
+          "appliance_type": "Refrigerator",
+          "appliance_problem": "Please reschedule my refrigerator repair near Rosewood Apartments to 11 AM to 1 PM tomorrow.",
+          "address_landmark": "Rosewood Apartments Gate 1",
+          "preferred_time_slot": "11:00-13:00",
+          "raw_time_expression": "11:00-13:00",
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": false,
+          "ambiguity_reason": null,
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.92
+        }
+      },
+      "created_at": "2026-12-28T12:20:51.257062+00:00"
+    },
+    {
+      "_id": "6b325421bebd68960429e611",
+      "visit_id": "VIS-007",
+      "customer_id": "CUST-07",
+      "decision": "HUMAN_HANDOFF",
+      "one_line_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+      "sent_to_human": true,
+      "human_handoff_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+      "assigned_technician_id": null,
+      "assigned_slot": null,
+      "waitlist_promoted_visit_id": null,
+      "rag_used": false,
+      "rag_found_in_kb": null,
+      "langsmith_run_id": "01a2bc98-a158-7776-be06-894ce774d806",
+      "metadata": {
+        "urgency": "NORMAL",
+        "extracted": {
+          "language": "en",
+          "intent": "unclear",
+          "appliance_type": "Washing Machine",
+          "appliance_problem": "Drain pipe clogged",
+          "address_landmark": "Near Central Library",
+          "preferred_time_slot": null,
+          "raw_time_expression": "Come sometime after lunch, maybe",
+          "is_urgent_safety": false,
+          "urgency_reason": null,
+          "is_ambiguous": true,
+          "ambiguity_reason": "Ambiguous time expression ('Come sometime after lunch, maybe') without confirmed 2-hour slot.",
+          "do_not_call": false,
+          "customer_question": null,
+          "confidence": 0.89
+        },
+        "rag_result": null
+      },
+      "created_at": "2026-12-28T12:20:49.344529+00:00"
+    }
+  ],
+  "mongodb_sample_document": {
+    "_id": "6b325428bebd68960429e61e",
+    "visit_id": "VIS-001",
+    "customer_id": "CUST-01",
+    "decision": "DO_NOT_CALL",
+    "one_line_reason": "Customer opted out ('Do not call me again'); set do_not_call=TRUE and stopped all future outreach.",
+    "sent_to_human": false,
+    "human_handoff_reason": null,
+    "assigned_technician_id": null,
+    "assigned_slot": null,
+    "waitlist_promoted_visit_id": null,
+    "rag_used": false,
+    "rag_found_in_kb": null,
+    "langsmith_run_id": "01a2bc98-bef8-741b-bdc4-21aa11db80a7",
+    "metadata": {
+      "call_outcome": "SKIPPED_DNC",
+      "extracted": {}
+    },
+    "created_at": "2026-12-28T12:20:56.738955+00:00"
+  }
+}
